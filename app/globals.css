@@ -1,15 +1,323 @@
-@tailwind base; @tailwind components; @tailwind utilities;
-:root { color-scheme: dark; }
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-body { background: radial-gradient(900px 500px at 80% -5%, rgba(47,107,255,.28), transparent 60%), radial-gradient(700px 400px at 0% 30%, rgba(34,211,238,.10), transparent 60%), #050b1d; color: #e6ecff; }
-.glass { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); }
-.btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:.9rem; padding:.8rem 1.3rem; font-weight:700; transition: transform .15s, box-shadow .2s; }
-.btn:active { transform: scale(.97); }
-.btn-primary { background: linear-gradient(135deg,#2f6bff,#22d3ee); color:#04122e; box-shadow: 0 0 28px rgba(47,107,255,.45); }
-.btn-primary:hover { box-shadow: 0 0 38px rgba(34,211,238,.55); }
-.btn-ghost { border:1px solid rgba(255,255,255,.18); }
-.btn-ghost:hover { background: rgba(255,255,255,.07); }
-:focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
-@keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-.receipt { animation: feed 1.6s .4s cubic-bezier(.2,.8,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .receipt { animation: none; } html { scroll-behavior: auto; } }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 110px;
+}
+
+body {
+  background: #050510;
+  color: #e8ebf7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Latar ruang angkasa: biru gelap + glow lembut */
+.bg-space {
+  background:
+    radial-gradient(60% 40% at 10% 12%, rgba(30, 64, 175, 0.28), transparent 70%),
+    radial-gradient(50% 35% at 95% 55%, rgba(37, 99, 235, 0.16), transparent 70%),
+    radial-gradient(70% 45% at 30% 95%, rgba(30, 58, 138, 0.2), transparent 70%),
+    #050510;
+}
+
+/* Kartu dengan border bercahaya berputar */
+.glow-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 28px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05)),
+    rgba(10, 18, 48, 0.42);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 22px rgba(255, 255, 255, 0.04),
+    0 12px 40px rgba(0, 0, 0, 0.3);
+}
+@media (max-width: 767px) {
+  .glow-card {
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+}
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0.08) 22%,
+    rgba(255, 255, 255, 0.08) 70%,
+    rgba(120, 170, 255, 0.7)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: glow-spin 7s linear infinite;
+}
+@keyframes glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+.gradient-title {
+  background: linear-gradient(90deg, #2563eb, #4f9bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glow-card::before {
+    animation: none;
+  }
+}
+
+/* Pengaman: jika JavaScript gagal berjalan, layar loading hilang sendiri setelah 15 detik */
+@keyframes loader-away {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.loader-failsafe {
+  animation: loader-away 0.4s ease 15s forwards;
+}
+
+
+/* ============================================================
+   LIQUID GLASS
+   Kaca bening yang mengaburkan latar di belakangnya, dengan
+   pantulan cahaya di tepi dan kilau di sudut.
+   Dipasang lewat CSS (tanpa mengubah komponen) pada:
+     - navbar (laptop dan HP)
+     - menu dropdown HP
+     - tab Web / APK / Tech Stack
+     - panel Musik
+   Kelas .liquid-glass juga bisa dipakai di elemen lain.
+   ============================================================ */
+:is(
+  .liquid-glass,
+  header nav[aria-label],
+  header > ul[class],
+  [role="tablist"][class],
+  #music > div > div
+) {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.09) 100%),
+    rgba(14, 24, 60, 0.3);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(190%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 26px rgba(255, 255, 255, 0.07),
+    0 10px 40px rgba(0, 0, 0, 0.4);
+}
+/* Kilau cahaya: terang di kiri atas, kebiruan di kanan bawah */
+:is(
+  .liquid-glass,
+  header nav[aria-label],
+  header > ul[class],
+  [role="tablist"][class],
+  #music > div > div
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 10% 0%, rgba(255, 255, 255, 0.3), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(120, 170, 255, 0.2), transparent 60%);
+}
+/* Menu dropdown HP: lebih pekat agar teks menu tetap jelas di atas konten */
+header > ul[class] {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.08) 100%),
+    rgba(10, 16, 42, 0.58);
+}
+@media (max-width: 767px) {
+  :is(
+    .liquid-glass,
+    header nav[aria-label],
+    header > ul[class],
+    [role="tablist"][class],
+    #music > div > div
+  ) {
+    -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(1.06);
+    backdrop-filter: blur(16px) saturate(180%) brightness(1.06);
+  }
+}
+
+/* ============================================================
+   LENSA KACA CAIR (menu yang bisa digeser) + DOCK MENU HP
+   ============================================================ */
+.glass-lens {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.2));
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 8px rgba(120, 170, 255, 0.28),
+    inset 0 0 14px rgba(255, 255, 255, 0.14),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(4px) saturate(200%) brightness(1.25);
+  backdrop-filter: blur(4px) saturate(200%) brightness(1.25);
+  will-change: transform, width;
+}
+.glass-dock {
+  isolation: isolate;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.09) 100%),
+    rgba(10, 16, 42, 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 26px rgba(255, 255, 255, 0.07),
+    0 10px 40px rgba(0, 0, 0, 0.45);
+}
+.glass-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 10% 0%, rgba(255, 255, 255, 0.28), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(120, 170, 255, 0.2), transparent 60%);
+}
+
+/* ============================================================
+   KACA CAIR MENGIKUTI KURSOR (laptop)
+   Variabel --mx, --my, --glass-o diisi oleh components/GlassPointer.tsx
+   ============================================================ */
+:is(
+  .glow-card,
+  header nav[aria-label],
+  .glass-dock,
+  .liquid-glass,
+  [role="tablist"][class],
+  #music > div > div
+)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glass-o, 0);
+  transition: opacity 0.35s ease;
+  background:
+    radial-gradient(
+      200px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.24),
+      rgba(150, 190, 255, 0.1) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      260px circle at calc(100% - var(--mx, 50%)) calc(100% - var(--my, 50%)),
+      rgba(120, 170, 255, 0.1),
+      transparent 65%
+    );
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  :is(
+    .glow-card,
+    header nav[aria-label],
+    .glass-dock,
+    .liquid-glass,
+    [role="tablist"][class],
+    #music > div > div
+  )::after {
+    display: none;
+  }
+}
+
+/* ============================================================
+   LENSA KACA CAIR DI KURSOR (seluruh website, laptop)
+   ============================================================ */
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -10;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(90, 150, 255, 0.2) 0%,
+    rgba(70, 110, 255, 0.09) 38%,
+    transparent 68%
+  );
+  will-change: transform, opacity;
+}
+.cursor-lens {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 72% 82%, rgba(140, 190, 255, 0.22), rgba(140, 190, 255, 0) 55%),
+    rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -4px 10px rgba(120, 170, 255, 0.28),
+    inset 0 0 16px rgba(255, 255, 255, 0.12),
+    0 8px 26px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(1.5px) saturate(190%) brightness(1.18);
+  backdrop-filter: blur(1.5px) saturate(190%) brightness(1.18);
+  will-change: transform, opacity;
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow,
+  .cursor-lens {
+    display: none;
+  }
+}
